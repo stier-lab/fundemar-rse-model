@@ -412,7 +412,9 @@ SC5 <- 4000
 
 A_mids <- c((SC1 + SC2)/2, (SC2 + SC3)/2, (SC3 + SC4)/2, (SC4 + SC5)/2, SC5_mid) # midpoint areas of each size class (cm^2); last value is the 50% quantile of all SC5 corals with recorded individual sizes in the standardized data from the literature
 
-A_reef <- mean(c(4492.011, 10076.67, 8943.55)) # area of the reef (very rough estimates from kml file of Fundemar's sites)
+A_reef <- 10000000 # area of the reef (approximately 10km2, converted to m2)
+
+#A_reef <- mean(c(4492.011, 10076.67, 8943.55)) # area of the reef (very rough estimates from kml file of Fundemar's sites)
 
 
 # reef parameters: survival
@@ -1899,7 +1901,7 @@ plot(x = thresh_set, y = ext_N0_0_set, type = "l", ylim = c(0, 1), las = 1, col 
 mtext(side = 2, "Extinction probability", line = 2.5)
 mtext(side = 1, "Extinction threshold", line = 3)
 axis(side = 1, at = 230, labels = expression(m^2~"coral"), tick = "F", padj = -0.15)
-axis(side = 1, at = c(0, 50, 100, 150, 200, 235), labels = c(round(c(0, 50, 100, 150, 200)/8000*100, 1),"% cover"), tick = "F", padj = 1.5)
+axis(side = 1, at = c(0, 50, 100, 150, 200, 235), labels = c(round(c(0, 50, 100, 150, 200)/A_reef*100, 4),"% cover"), tick = "F", padj = 1.5)
 mtext(side = 1, line = 0.9, expression(m^2~"coral"), adj = 1.16)
 mtext(side = 1, line = 1.9, "% cover", adj = 1.16)
 lines(x = thresh_set, y = ext_N0_50_set, col = s_cols[2], lwd = 3)

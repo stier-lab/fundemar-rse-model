@@ -191,7 +191,7 @@ SC5 <- 4000
 
 A_mids <- c((SC1 + SC2)/2, (SC2 + SC3)/2, (SC3 + SC4)/2, (SC4 + SC5)/2, 9325) # midpoint areas of each size class (cm^2); last value is the 50% quantile of observations greater than SC5 in the standardized data from the literature. These midpoints are used for estimating area covered from the number of individuals in each size class
 
-A_reef <- mean(c(4492.011, 10076.67, 8943.55)) # area of the reef (estimated from kml file of restoration reefs in the Dominican Republic)
+A_reef <- 10000000#mean(c(4492.011, 10076.67, 8943.55)) # area of the reef (estimated from kml file of restoration reefs in the Dominican Republic)
 
 orchard_treatments <- c("orchard1") # orchards (could have multiple orchards and/or orchards with different post-outplanting treatments)
 reef_treatments <- c("reef1") # reef treatments/subpopulations (e.g., could have "urchin outplanting" or "algal removal" or other postoutplanting treatments)
