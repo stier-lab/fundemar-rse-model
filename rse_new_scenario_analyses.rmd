@@ -7,9 +7,9 @@ date: "2026-02-13"
 README: Primary model analyses (evaluating different management scenarios).
 
 - MODEL FUNCTION: rse_mod1() from rse_funs.R (current model with density dependence)
-- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, Detmer-2025-coral-parameters repo
+- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, rse-2025-detmer-apalmata-rse-parameters repo
 - STATUS: Current — primary analysis file for the manuscript
-- ANALYSES (all in development): (1) Orchard expansion — different proportions of substrates outplanted to orchard vs. reef, with/without disturbance, sensitivity to 6+ parameters. (2) Lab grow-out — keeping substrates in the lab for a year. (3) Orchard transplanting - moving adult corals from the orchard to the reef
+- ANALYSES: (1) Extinction probabilities for natural population. (2) Orchard expansion — different proportions of substrates outplanted to orchard vs. reef, with/without disturbance, sensitivity to parameters. (3) Outplant size - varying size class outplanted (4) Orchard transplanting - moving adult corals from the orchard to the reef (and lab grow-out - keeping substrates in the lab for a year)
 - SUPERSEDES: rse_scenario_analyses.Rmd (initial scenario analyses with older version of the rse model)
 
 
@@ -37,9 +37,9 @@ library(popbio) # for elasticity analyses (from https://cran.r-project.org/web/p
 read in the parameter data and set default parameter values
 
 ```{r}
-# NOTE: Data files are stored in the separate Detmer-2025-coral-parameters repository.
+# NOTE: Data files are stored in the separate rse-2025-detmer-apalmata-rse-parameters repository.
 # Update DATA_PATH to point to your local copy of that repository.
-DATA_PATH <- "../Detmer-2025-coral-parameters"
+DATA_PATH <- "../rse-2025-detmer-apalmata-rse-parameters"
 
 # fragmentation data
 apal_frag_summ <- read.csv(file.path(DATA_PATH, "05_data/standardized/apal_fragmentation_summ.csv"))
@@ -250,41 +250,37 @@ pop_lambda_fun(surv_pars.r, all_pars_05$growth_pars.r[[1]][[1]], all_pars_05$shr
 # field_growth$trans_summary
 # apal_frag_summ
 
-#View(field_growth$trans_summary)
 
-# View(apal_frag_summ)
-
-Tvals <- field_growth$trans_summary
-Fvals <- apal_frag_summ
-
-Svals <- field_surv$surv_summary$mean
-
-Tmat.i <- matrix(NA, nrow = 5, ncol = 5)
-
-for(i in 1:5){
-  for(j in 1:5){
-    
-    Tmat.i[i,j] <- Tvals$mean_prob[which(Tvals$from_class == paste("SC", j, sep = "") & Tvals$to_class == paste("SC", i, sep = ""))]
-  }
-}
-
-Fmat.i <- matrix(0, nrow = 5, ncol = 5)
-
-Fmat.i[1:4,4] <- Fvals$mean[1:4]
-Fmat.i[1:5,5] <- Fvals$mean[5:9]
-
-# Fmat.i
-# Tmat.i
-
-pop_mat <- (Tmat.i + Fmat.i) %*% diag(Svals)
-
-lambda_check <- Re(eigen(pop_mat)$values[1]) # leading eigenvalue
-
-lambda_check
+# Tvals <- field_growth$trans_summary
+# Fvals <- apal_frag_summ
+# 
+# Svals <- field_surv$surv_summary$mean
+# 
+# Tmat.i <- matrix(NA, nrow = 5, ncol = 5)
+# 
+# for(i in 1:5){
+#   for(j in 1:5){
+#     
+#     Tmat.i[i,j] <- Tvals$mean_prob[which(Tvals$from_class == paste("SC", j, sep = "") & Tvals$to_class == paste("SC", i, sep = ""))]
+#   }
+# }
+# 
+# Fmat.i <- matrix(0, nrow = 5, ncol = 5)
+# 
+# Fmat.i[1:4,4] <- Fvals$mean[1:4]
+# Fmat.i[1:5,5] <- Fvals$mean[5:9]
+# 
+# # Fmat.i
+# # Tmat.i
+# 
+# pop_mat <- (Tmat.i + Fmat.i) %*% diag(Svals)
+# 
+# lambda_check <- Re(eigen(pop_mat)$values[1]) # leading eigenvalue
+# 
+# lambda_check
 
 #field_surv$SC_surv_summ_df
 #field_surv$surv_summary
-# why are these survival rates slightly different?
 
 ```
 
@@ -360,10 +356,10 @@ dev.off()
 ```
 
 
-SC2 scenarios (transplanting SC2 corals from orchard or retaining reef-bound substrates in the lab for a year): 
+Generate parameter sets for SC2 scenarios (transplanting SC2 corals from orchard or retaining reef-bound substrates in the lab for a year): 
 -- transplant survival: uniform between 0.5 and 1 (assume if it was lower than 0.5 the practitioners would change something)
 
--- lab growth: use field growth values? check how much those vary? Could draw uniform from 5% smaller to 5% larger than field growth values? 
+-- lab growth: draw uniform with boundaries based on field values 
 
 -- lab survival: uniform from 0.5 to 1 (assume if it was lower than 0.5 the practitioners would change something)
 
@@ -413,8 +409,6 @@ SC5 <- 4000
 A_mids <- c((SC1 + SC2)/2, (SC2 + SC3)/2, (SC3 + SC4)/2, (SC4 + SC5)/2, SC5_mid) # midpoint areas of each size class (cm^2); last value is the 50% quantile of all SC5 corals with recorded individual sizes in the standardized data from the literature
 
 A_reef <- 10000000 # area of the reef (approximately 10km2, converted to m2)
-
-#A_reef <- mean(c(4492.011, 10076.67, 8943.55)) # area of the reef (very rough estimates from kml file of Fundemar's sites)
 
 
 # reef parameters: survival
@@ -680,10 +674,10 @@ lines(x = c(1:years), y = orch1_tot, type = "l", col = "dodgerblue", lwd = 2, lt
 legend("topleft", legend = c("reef", "orchard"), col = c("black", "dodgerblue"), lwd = 2, lty = c(1, 2))
 
 
-plot(x = c(1:years), y = reef1_tot, type = "l", las = 1, ylim = c(0, max(reef1_tot)), xlab = "year", ylab = "Population size", lwd = 2)
-
-plot(x = c(1:years), y = sim1$reef_out[[1]][[2]], type = "l", ylim = c(0, max(max(sim1$reef_out[[1]][[2]], na.rm = T), max(sim1$orchard_out[[1]][[1]], na.rm = T))))
-lines(x = c(1:years), y = sim1$orchard_out[[1]][[1]], col = "dodgerblue")
+# plot(x = c(1:years), y = reef1_tot, type = "l", las = 1, ylim = c(0, max(reef1_tot)), xlab = "year", ylab = "Population size", lwd = 2)
+# 
+# plot(x = c(1:years), y = sim1$reef_out[[1]][[2]], type = "l", ylim = c(0, max(max(sim1$reef_out[[1]][[2]], na.rm = T), max(sim1$orchard_out[[1]][[1]], na.rm = T))))
+# lines(x = c(1:years), y = sim1$orchard_out[[1]][[1]], col = "dodgerblue")
 
 #sim1$reef_out
 
@@ -992,10 +986,6 @@ orch_exp_fun2 <- function(dem_pars_all, n_pars, prop_set, par_set2 = NULL, par2_
 ```
 
 
-```{r}
-# https://stackoverflow.com/questions/44176908/r-list-get-first-item-of-each-element
-#sapply(all_pars_R, "[[", 100)
-```
 
 ## SC2 scenarios
 
@@ -1891,7 +1881,6 @@ s_cols <- c("#888888", "#FB9A29", "#993404")
 
 #A_reef
 
-#100/8000
 pdf("TempFigs/ext_thresholds.pdf", height = 4, width = 6)
 #par(mar=c(0, 3.5, 2.5, 1), oma = c(4.5, 1.5, 0.1, 0))
 par(mar=c(4.5, 3.5, 2, 3.5))
@@ -1952,7 +1941,7 @@ lambda <- lambda_def
 
 ```{r}
 # disturbance heatmap
-# just use mean parameter values for now and save the full parameter combinations for the disturbance severity SM figure
+# just use mean parameter values here, but use the full parameter combinations for the disturbance severity SM figure
 
 # here assume 100% outplanting to reef (looking more closely at disturbance impacts with restoration)
 
@@ -2062,7 +2051,6 @@ for(i in 4:n_dist_sims){
 }
 
 
-# could show coral cover relative to default?
 
 dist_sev.r <- rev(seq(from = 0.001, to = 1, length.out = n_dist_sims))
 dist_sev.o <- rep(1, n_dist_sims)
@@ -2139,13 +2127,7 @@ lambda <- lambda_def
 ```
 
 
-Make the plots: 
-2A: Probability of the population falling below the quasi-extinction threshold within 50 years, summarized across 100 parameter sets. Three bars: no intervention, 50% to reef, 100% to reef. 
-
-2B: Reef cover (m²) over 50 years, three restoration levels matching 2A, no disturbance. Mean line + 90% quantile envelope from 100 parameter replicates. Maybe make this panel A instead?
-
-2C: Heatmap of reef cover at year 50, severity (x) × frequency (y). Second contour layer shows CV across replicates so reviewers can see the ranking is stable under parameter uncertainty. Finding: severity dominates frequency over the 3–7 year window.
-
+Make Figure 2: 
 
 ```{r}
 s_cols <- c("#888888", "#FB9A29", "#993404")
@@ -2566,7 +2548,7 @@ dev.off()
 
 
 SM figure: sensitivity analyses
--- for all the restoration parameters for immediate outplanting scenarios (including lambda_R and reef and orchard yield), put parameter on x-axis with default (remember only need one default run), 5 percent increase and 5 percent decrease (or 10 percent), then y-axis is percent change in reef coral cover (avg and 90% quantiles across demographic parameters), 4 lines for 50% and 100% reef investment and 5 and 50 years (red and yellow, solid and dashed)
+-- for all the restoration parameters for immediate outplanting scenarios (including lambda_R and reef and orchard yield), put parameter on x-axis with default (remember only need one default run), 10 percent increase and 10 percent decrease, then y-axis is percent change in reef coral cover (avg and 90% quantiles across demographic parameters), 4 lines for 50% and 100% reef investment and 5 and 50 years (red and yellow, solid and dashed)
 
 Parameters to include
 -- lambda_R
@@ -2718,22 +2700,7 @@ sens_dt100_50[[i]] <- sens_i_50$sens_100
 
 
 ```
--- lambda_R
--- dens_pars.r
--- dens_pars.o
 
-(in lab_pars)
--- m0 
--- s0
--- sett_props
-
-(in rest_pars)
--- reef_yield
--- orchard_yield
--- lab_max
--- orchard_size
--- tank_min
--- tank_max
 
 
 plot results
@@ -3000,7 +2967,7 @@ dev.off()
 
 
 SM figure: testing for portfolio effect
--- disturbance heatmaps showing difference in coral cover btw 50% and 100% investment levels, repeat with and without orchard being impacted by disturbance, 5 and 50 years (4 panels). So 8 simulations total
+-- disturbance heatmaps showing difference in coral cover btw 50% and 100% investment levels, repeat with and without orchard being impacted by disturbance, 5 and 50 years (4 panels)
 
 
 ```{r}
@@ -3422,7 +3389,7 @@ petal function
 
 ```{r}
 
-# make a function for making the OHI-type plots
+# make a function for making the Ocean Health Index-style petal plots
 
 #' OHI-style radar plot
 #' Creates a radar (spider) plot showing normalized performance metrics for
@@ -3492,7 +3459,6 @@ if(i < 4){
 
 }
 
-# value to plot: on average, how far was each metric from it's max possible value for that parameter set? (outer ring is one); actual value to show in text is the average of the raw values at the proportion outplanted?
 
 # reef_cover_mean
 r_out <- mean(dt_plot2$reef_cover_mean/dt_plot2$reef_cover_max) + r_in
@@ -3600,7 +3566,7 @@ lines(x = r_up_x, y = -sqrt(r_up^2 - r_up_x^2), col = metric_cols[6], lwd = lwd_
 
 
 
-3A Petal plots: 50% vs. 100% to reef. Add error bars or annotate the to show uncertainty across parameter sets
+3A Petal plots: 50% vs. 100% to reef, 5 and 50 years
 
 
 ```{r}
@@ -3624,6 +3590,9 @@ petal_fun(dt_plot = orch_D0_petals_dt50, prop_choice = 1)
 dev.off()
 
 ```
+
+Rest of Figure 3: continuous range outplanting proportions
+
 ```{r, warning = F}
 #prop_all <- seq(from = 0, to = 1, length.out = 20) # main strategies to focus on
 
@@ -3663,9 +3632,6 @@ orch_D3_2_all_dt50 <- full_dt_fun(sim_list = orch_D3_2_all, max_yr = 51, n_pars 
 ```
 
 
-3B: Continuous allocation curve. X = proportion to reef (at least 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0). Main panel full-range; zoomed inset on the 0.5–1 region where the nonlinearities live. Y = reef cover (top panel) and total ROI (bottom panel). Stack the two panels sharing the x-axis.
-
-3C — Allocation × disturbance. Same continuous curve with vs. without severe disturbance. Shows the nursery advantage grows under stress.
 
 ```{r}
 
@@ -3776,7 +3742,6 @@ points(x = dt_plot2$prop_out[which(dt_plot2$mean == max(dt_plot2$mean))], y = dt
 
 ```
 
-update: portfolio effect isn't very strong until you get to very high proportions outplanted to reef. So maybe instead of repeating the middle panel with disturbance, instead make some sort of heatmap plot/countour plot showing outplanting proportion that maximizes reef cover for different combinations of 1) orchard resistance to disturbance and 2) reference reef supply 
 
 make the plots
 
@@ -4429,7 +4394,7 @@ Fill with one size class — which wins? SC2. Paired sub-panel: stacked final-si
 ```{r}
 
 # area outplanted: try to approximate the area of the orchard, so number of reef start in orchard x area per reef star. Estimate area of reef star as 0.337 m2 (from https://onlinelibrary.wiley.com/doi/full/10.1111/rec.12866)
-area_out <- 2000#170 # 500*0.337 = 168.5; round up to 170. 2000 = avg area covered in full orchard
+area_out <- 2000# 2000 = avg area covered in full orchard
 lambda_R_12345 <- round(area_out/(A_mids*0.0001)) #c(10000, 1000, 100, 10, 1)
 out_sizes <- c(1, 2, 3, 4, 5)
 
@@ -5084,10 +5049,12 @@ dev.off()
 ```
 
 
-Equal survival: REMEMBER to update recruit survival as well
+Equal survival 
 
 
 ```{r}
+
+# remember to update recruit survival as well!
 
 lambda_R_12345 <- round(area_out/(A_mids*0.0001)) 
 out_sizes <- c(1, 2, 3, 4, 5)
@@ -5341,21 +5308,18 @@ dev.off()
 
 # Figure 5 & SM
 
-Budgeting figure: need to decide on lab grow out or nursery. Nursery might make more sense given 1) there is lower parameter uncertainty (already have growth estimates) and 2) it matches the paired panel with fixed area, and 3) the budgets are more comparable (diver/boat costs either spent on outplanting more babies or moving size class 2 corals). 
+Budgeting figure: Focus on orchard transplanting in main text because 1) there is lower parameter uncertainty (already have growth estimates) and 2) the budgets are more comparable (diver/boat costs either spent on outplanting more babies or moving size class 2 corals). 
 
-50% orchard investment
+50% orchard investment as default
 
 plot everything relative to the default case (for each parameter combination, calculate prop change relative to default for that parameter combination)
 
-base number of corals to transplant on number of outplanting day in budget
-
-start with some size class 2 and size class 1 corals in the orchard?
 
 ```{r}
 
 prop_set1 <- c(0.5)
 
-# update orchard initial conditions 
+# update orchard initial conditions to start with some individuals in the orchard 
 N0.o <- list()
 N0.o[[1]] <- list() # first orchard treatment
 N0.o[[1]][[1]] <- c(0.25*orchard_size, 0.5*orchard_size, rep(0, 3)) # first source
@@ -5636,10 +5600,7 @@ return(list(reef_coral = reef_coral, tot_ROI = tot_ROI, totI_ROI = totI_ROI, tot
 ```
 
 
-
-
-
-comparing SC1 and SC2 outplanting scenarios. 4 panels: row = 5 and 50 years, column = orchard transplanting and lab grow out. Or put 50 years in the SM and make the bottom row total costs on the y-axis instead of ROI?
+Plot figure 5 comparing SC1 and SC2 outplanting scenarios. 
 
 ```{r}
 # 5 years
@@ -6232,14 +6193,9 @@ dev.off()
 
 # Lab grow out
 
-SM: repeat for lab grow out... but want to show how much it depends on different lab values
+SM: repeat for lab grow out
 
-
-heatmaps with growth and survival in the lab on the axes, include random variation in post-outplanting survival in the simulations (as for transplanting scenario), repeat with and without disturbance, 5 and 50 years
-
-heatmaps show 1) coral cover relative to default, 2) total ROI relative to default
-
-BUT heatmaps don't show variability across parameter sets... so just show main text plots but with multiple points for different growth/survival values? Or maybe 4 combinations: high growth/high survival, high growth/low survival, low growth/high survival, or low growth/low survival. So four points (all pink; square, circle, diamond, triangle), with separate panels with and without disturbance?
+Don't know growth/survival rates of outplants that spent a year in the lab, so use a few combinations to try to span possibilities:
 
 high growth = 95% quantile from nursery values
 low growth = 5% quantile from nursery values
@@ -6714,7 +6670,7 @@ dev.off()
 
 
 note: reason disturbance has bigger impact in lab case is because you don't have the orchard protecting the size class 2 corals to be outplanted
--- basically see similar pattern as orchard transplanting except disturbance has a bigger impact on coral cover in the long-term (short-term only have one disturbance)
+-- see similar pattern as orchard transplanting except disturbance has a bigger impact on coral cover in the long-term (short-term only have one disturbance)
 
 
 show barplots
@@ -7022,10 +6978,6 @@ dev.off()
 
 ```
 
-
-make a plot showing how results depend on post-outplanting survival?
--- use the high growth, high survival case
--- x-axis = post-outplanting survival, y-axis = coral cover, left = no disturbance, right = with disturbance
 
 
 # Misc
