@@ -13,9 +13,9 @@ have been retired; the live resources below replace them.)
 - The same diagram is embedded in the web app under `coral-app/` (see the
   diagram components in `coral-app/src/components/diagram/`).
 
-## Paper and slide materials
+## Paper figures and tables
 
-The private manuscript repository holds the conceptual figure, parameter table generator, exported tables, slide scripts and decks.
+See the [figure index](../paper-figures/README.md) for the editable schematic, archived plots, notebook sections and parameter tables.
 
 ## Written model documentation
 

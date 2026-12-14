@@ -7,7 +7,7 @@ date: "2026-02-13"
 README: Primary model analyses (evaluating different management scenarios).
 
 - MODEL FUNCTION: rse_mod1() from rse_funs.R (current model with density dependence)
-- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, rse-2025-detmer-apalmata-rse-parameters repo
+- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, fundemar-rse-parameters repo
 - STATUS: Current — primary analysis file for the manuscript
 - ANALYSES: (1) Extinction probabilities for natural population. (2) Orchard expansion — different proportions of substrates outplanted to orchard vs. reef, with/without disturbance, sensitivity to parameters. (3) Outplant size - varying size class outplanted (4) Orchard transplanting - moving adult corals from the orchard to the reef (and lab grow-out - keeping substrates in the lab for a year)
 - SUPERSEDES: rse_scenario_analyses.Rmd (initial scenario analyses with older version of the rse model)
@@ -37,9 +37,10 @@ library(popbio) # for elasticity analyses (from https://cran.r-project.org/web/p
 read in the parameter data and set default parameter values
 
 ```{r}
-# NOTE: Data files are stored in the separate rse-2025-detmer-apalmata-rse-parameters repository.
+# NOTE: Data files are stored in the separate fundemar-rse-parameters repository.
 # Update DATA_PATH to point to your local copy of that repository.
-DATA_PATH <- "../rse-2025-detmer-apalmata-rse-parameters"
+DATA_PATH <- Sys.getenv("RSE_PARAMETER_DIR", "../fundemar-rse-parameters")
+dir.create("TempFigs", showWarnings = FALSE)
 
 # fragmentation data
 apal_frag_summ <- read.csv(file.path(DATA_PATH, "05_data/standardized/apal_fragmentation_summ.csv"))
@@ -73,6 +74,10 @@ nurs_growth$mat_list <- nurs_Tmats$mat_list
 nurs_growth$summ_list <- nurs_Tmats$summ_list
 
 # update formatting of the recruit survival to match field survival data
+if (!all(c("mean_survival", "sd_survival", "Q05", "Q95") %in% names(recruit_surv$survival_summary)) ||
+    !length(recruit_surv$survival_boot) || any(!is.finite(recruit_surv$survival_boot))) {
+  stop("Incomplete recruit survival export. Check parameter_lists/recruit_surv_pars.rds and rebuild with corrected script 17.")
+}
 recruit_surv$SC_surv_df <- data.frame(
   prop_survived = recruit_surv$survival_boot,
   size_class = rep(1, length(recruit_surv$survival_boot)),

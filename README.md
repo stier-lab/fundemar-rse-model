@@ -32,12 +32,12 @@ An earlier first-pass platform (`stier-lab/Detmer-2025-coral-platform`, Feb 2026
 
 ---
 
-Paper figures, parameter tables, literature indexes and presentation materials live in the separate private manuscript repository. This repository contains the model, scenario analyses and supporting documentation.
+[Paper figures and tables](paper-figures/README.md) include the editable schematic, archived model panels and the parameter table generator.
 
 ## Project Structure
 
 ```
-Detmer-2025-coral-RSE/
+fundemar-rse-model/
 ├── coral_demographic_funs.R         # Coral demographic functions (shared dependency)
 ├── rse_funs.R                       # RSE model functions (shared dependency)
 ├── model_description.Rmd            # Model walkthrough with worked examples
@@ -64,7 +64,7 @@ Detmer-2025-coral-RSE/
     ├── FRONTEND_IMPLEMENTATION_SUMMARY.md
     └── README_VISUALIZATIONS.md
 
-# NOTE: All Rmd files depend on the sibling repository Detmer-2025-coral-parameters
+# NOTE: All Rmd files depend on the sibling repository fundemar-rse-parameters
 # (clone it alongside this repo so they share a parent directory)
 ```
 
@@ -76,13 +76,13 @@ Detmer-2025-coral-RSE/
 
 Clone both of these into the same parent directory:
 
-1. **This repo** -- `Detmer-2025-coral-RSE`
-2. **[stier-lab/Detmer-2025-coral-parameters](https://github.com/stier-lab/Detmer-2025-coral-parameters)** -- the empirical *A. palmata* demographic synthesis; contains the parameter estimates that all analyses here read from
+1. **This repo** -- `fundemar-rse-model`
+2. **[stier-lab/fundemar-rse-parameters](https://github.com/stier-lab/fundemar-rse-parameters)** -- the empirical *A. palmata* demographic synthesis; contains the parameter estimates that all analyses here read from
 
 ```
 parent-directory/
-├── Detmer-2025-coral-RSE/
-└── Detmer-2025-coral-parameters/
+├── fundemar-rse-model/
+└── fundemar-rse-parameters/
 ```
 
 ### R packages

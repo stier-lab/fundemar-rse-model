@@ -35,9 +35,7 @@ Stage-structured demographic models for evaluating coral restoration strategies,
 
 **Zotero group library:** [coral_restoration_strategey_evaluation](https://www.zotero.org/groups/5973787/coral_restoration_strategey_evaluation) — 276 items in 12 sub-collections (Hero Papers, Vital Rates, Reproduction & Fecundity, Density Dependence, Disturbance, MSE & Decision Analysis, Restoration Methods, Demographic Models, Costs & Economics, A. palmata Biology, Reef Ecology, Genetics)
 
-**Indexes in the private manuscript repository:**
-- `literature/model/DATABASE.csv` — sortable spreadsheet with author, year, title, journal, DOI, domain tags, hero paper flag
-- `literature/model/LITERATURE.md` — hero paper analysis, what to mimic, papers organized by manuscript section
+Paper figures and table sources are listed in `paper-figures/README.md`.
 
 Model documentation in this repo
 

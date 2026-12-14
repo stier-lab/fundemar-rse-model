@@ -33,8 +33,8 @@ restoration strategies and scenarios without writing code. See
 | `rse_population_viability.Rmd` | Population viability analysis |
 
 The R analyses read demographic parameters from the sibling repo
-[`Detmer-2025-coral-parameters`](https://github.com/stier-lab/Detmer-2025-coral-parameters),
-which must be cloned alongside this one at `../Detmer-2025-coral-parameters/`.
+[`fundemar-rse-parameters`](https://github.com/stier-lab/fundemar-rse-parameters),
+which must be cloned alongside this one at `../fundemar-rse-parameters/`.
 
 ---
 

@@ -4,9 +4,9 @@ Maps each model parameter to its empirical source. We organize by compartment
 (reef, orchard, lab, external) to match the model structure in `rse_mod1()`.
 
 **Companion data repo:** All `.rds` and `.csv` parameter files live in
-[Detmer-2025-coral-parameters](https://github.com/stier-lab/Detmer-2025-coral-parameters).
+[fundemar-rse-parameters](https://github.com/stier-lab/fundemar-rse-parameters).
 We load them in `rse_new_scenario_analyses.rmd` (lines 39-63) via
-`DATA_PATH <- "../Detmer-2025-coral-parameters"`.
+`DATA_PATH <- "../fundemar-rse-parameters"`.
 
 ---
 
@@ -29,7 +29,7 @@ We define 5 size classes based on planar colony area (cm^2) for *Acropora palmat
 
 ## Demographic Parameters (Reef)
 
-We derive reef demographic parameters from the companion `Detmer-2025-coral-parameters`
+We derive reef demographic parameters from the companion `fundemar-rse-parameters`
 repo. Field survival and growth were estimated from six published studies of
 *A. palmata* (see that repo's README for full provenance). We use mean summary
 statistics via `default_pars_fun()`.
@@ -154,7 +154,7 @@ pipeline and the allocation of recruits across sites.
 
 ## Empirical Data Files
 
-Summary of all data files loaded from the `Detmer-2025-coral-parameters` repo.
+Summary of all data files loaded from the `fundemar-rse-parameters` repo.
 
 | File | Format | Contents | Used For |
 |------|--------|----------|----------|

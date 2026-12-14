@@ -2288,7 +2288,7 @@ n <- 5 # number of size classes
 # These follow Vardi (2011/2012), with Vardi's original SC1 (0-100) split into
 # SC1 (0-10, recruits/settlers) and SC2 (10-100, small juveniles) to separately
 # track post-settlement dynamics.
-# NOTE: The companion Detmer-2025-coral-parameters repo uses different data-driven
+# NOTE: The companion fundemar-rse-parameters repo uses different data-driven
 # boundaries (0, 25, 100, 500, 2000 cm^2) for parameter estimation. Verify that
 # parameter files align with these boundaries before running new analyses.
 SC1 <- 0
@@ -8984,7 +8984,7 @@ Simplified plot = number of weeks kept in lab on x-axis, y-axis = min survival o
 # old analyses
 
 - MODEL FUNCTION: rse_mod1() from rse_funs.R
-- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, Detmer-2025-coral-parameters repo
+- DEPENDS ON: coral_demographic_funs.R, rse_funs.R, fundemar-rse-parameters repo
 - STATUS: SUPERSEDED by rse_new_scenario_analyses.rmd (updated after Jan 2026
   Fundemar meeting with empirical parameter values). Retained for reference.
 - ANALYSES: Orchard expansion optimization, disturbance regime comparisons,
@@ -9011,9 +9011,9 @@ library("tidyverse")
 
 
 ```{r}
-# NOTE: Data files are stored in the separate Detmer-2025-coral-parameters repository.
+# NOTE: Data files are stored in the separate fundemar-rse-parameters repository.
 # Update DATA_PATH to point to your local copy of that repository.
-DATA_PATH <- "../Detmer-2025-coral-parameters"
+DATA_PATH <- "../fundemar-rse-parameters"
 
 # fragmentation data
 apal_frag_summ <- read.csv(file.path(DATA_PATH, "05_data/standardized/apal_fragmentation_summ.csv"))

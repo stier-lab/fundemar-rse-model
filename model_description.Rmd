@@ -19,7 +19,7 @@ baseline simulation, and inspect outputs to verify model behavior.
 
 **Model function:** `rse_mod1()` from `rse_funs.R` (current model with density dependence)
 **Dependencies:** `coral_demographic_funs.R`, `rse_funs.R`, and the
-[Detmer-2025-coral-parameters](https://github.com/stier-lab/Detmer-2025-coral-parameters)
+[fundemar-rse-parameters](https://github.com/stier-lab/fundemar-rse-parameters)
 repository (must be cloned as a sibling directory).
 
 
@@ -46,16 +46,16 @@ source("rse_funs.R")
 # Load empirical parameter data
 
 We load survival, growth, and fragmentation parameters from the companion
-`Detmer-2025-coral-parameters` repository. These were estimated from 
+`fundemar-rse-parameters` repository. These were estimated from
 published field studies of *A. palmata* (see that repo's README for full
 provenance). Nursery data cover only SC1–SC2, so we substitute field estimates
 for the larger size classes.
 
 
 ```{r}
-# NOTE: Data files are stored in the separate Detmer-2025-coral-parameters repository.
+# NOTE: Data files are stored in the separate fundemar-rse-parameters repository.
 # Update DATA_PATH to point to your local copy of that repository.
-DATA_PATH <- "../Detmer-2025-coral-parameters"
+DATA_PATH <- "../fundemar-rse-parameters"
 
 # fragmentation data
 apal_frag_summ <- read.csv(file.path(DATA_PATH, "05_data/standardized/apal_fragmentation_summ.csv"))
