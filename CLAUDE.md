@@ -16,9 +16,7 @@ Stage-structured demographic models for evaluating coral restoration strategies,
 ├── function_tests.Rmd                # R function unit tests
 ├── model_description.Rmd             # Model documentation
 ├── data/Fundemar/                    # Field data (settlement, survival, substrate addition)
-├── figure-1/                         # Figure 1 — RSE framework schematic (SVG/HTML + PDF/PNG export)
 ├── figure-suggestions/               # Figure plan and supplement list
-├── literature/                       # Literature database (indexes only — PDFs on Drive)
 │   ├── DATABASE.csv                  # 277 rows (synced to the PDF folder): author, year, title, journal, DOI, domain tags
 │   └── LITERATURE.md                 # Hero paper analysis + manuscript-section mapping
 ├── model-diagram/                    # Standalone D3 model diagram (separate Vite project)
@@ -37,9 +35,12 @@ Stage-structured demographic models for evaluating coral restoration strategies,
 
 **Zotero group library:** [coral_restoration_strategey_evaluation](https://www.zotero.org/groups/5973787/coral_restoration_strategey_evaluation) — 276 items in 12 sub-collections (Hero Papers, Vital Rates, Reproduction & Fecundity, Density Dependence, Disturbance, MSE & Decision Analysis, Restoration Methods, Demographic Models, Costs & Economics, A. palmata Biology, Reef Ecology, Genetics)
 
-**Indexes (in this repo):**
-- `literature/DATABASE.csv` — sortable spreadsheet with author, year, title, journal, DOI, domain tags, hero paper flag
-- `literature/LITERATURE.md` — hero paper analysis, what to mimic, papers organized by manuscript section
+**Indexes in the private manuscript repository:**
+- `literature/model/DATABASE.csv` — sortable spreadsheet with author, year, title, journal, DOI, domain tags, hero paper flag
+- `literature/model/LITERATURE.md` — hero paper analysis, what to mimic, papers organized by manuscript section
+
+Model documentation in this repo
+
 - `docs/FECUNDITY_LITERATURE_SUMMARY.md` — synthesis of size-dependent fecundity data for model parameterization
 
 ## Model Functions (in rse_funs.R)
