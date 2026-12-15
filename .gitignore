@@ -1,19 +1,22 @@
-.Rproj.user
+.Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 .RDataTmp
-
-
-# ignore Mac DS_Store files
 .DS_Store
 .DS_Store?
 
+# Local editor settings and session files
+/.claude/
+/.serena/
+/.superpowers/
+/.codex/
+/CLAUDE.md
+/AGENTS.md
+/docs/superpowers/
+/excalidraw.log
 
-# Folders to ignore
-# ignore anything in folders labeled TempFigs
-TempFigs/
-
-# Literature PDFs (628MB — use DATABASE.csv + LITERATURE.md as indexes)
-literature/*.pdf
-figure-suggestions/~$*
+# Generated plots and local reference files
+/TempFigs/
+/literature/*.pdf
+/figure-suggestions/~$*

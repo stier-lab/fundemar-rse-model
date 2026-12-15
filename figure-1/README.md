@@ -9,7 +9,7 @@ Demographic flow diagram for the Restoration Strategy Evaluation (RSE) model, sh
 | `fig1.html` | **Source file** — edit this. Open in any browser to preview. |
 | `elkhorn_coral_ian.svg` | Coral silhouette art (Tracey Saxby, IAN/UMCES, CC BY-SA 4.0). Referenced by fig1.html for the size class strip. |
 | `export.mjs` | Node script to generate PDF + PNG from fig1.html. |
-| `fig1.pdf` | Submission-ready PDF (180 × 124 mm). |
+| `fig1.pdf` | PDF (180 × 124 mm). |
 | `fig1_600dpi.png` | High-res raster (600 DPI, 4252 × 2929 px). |
 
 ## How to edit
@@ -67,7 +67,7 @@ Notation hygiene: settlement rate uses `p_sett` (not λ_S); reference-reef larva
 | Body text | Dark liver | `#3D405B` |
 | Background | Ivory | `#FAFAF7` |
 
-**Print specs:** At 180 mm width, smallest text is ~5.2 pt (meets Nature's 5 pt minimum).
+**Print specs:** At 180 mm width, smallest text is ~5.2 pt.
 
 ## Attribution
 

@@ -1,14 +1,8 @@
 # Coral Restoration Strategy Evaluation (RSE) Model Architecture
 
-**Purpose:** Reference document for diagramming and discussing the RSE model structure, components, parameters, and decision points.
+## 1. Model overview
 
-**Species:** *Acropora palmata* (Elkhorn Coral)
-
----
-
-## 1. Model Overview
-
-The RSE model is a **size-structured population dynamics model** that simulates coral populations across three interconnected locations — **reefs**, **orchards** (coral nurseries), and **labs** — to evaluate different restoration strategies. The key innovation is tracking coral **provenance** (origin/treatment pathway) throughout the system, so each restoration pathway can be evaluated independently.
+The model tracks *Acropora palmata* by size class, location and origin. For example, a colony on the reef can come from a wild recruit, a tile transferred from the lab or a nursery transplant. Tracking those cohorts separately lets us estimate how each pathway contributes to reef cover.
 
 ### Core Equation (applied per location, per source)
 
@@ -16,17 +10,17 @@ The RSE model is a **size-structured population dynamics model** that simulates 
 N(t+1) = (T + F) %*% (S * N(t)) + R(t)
 ```
 
-Implementation: survival is applied **element-wise first** (`S * N(t)`), then the combined transition + fragmentation matrix is applied via **matrix multiplication** (`%*%`).
+The model applies survival to each size class before growth, shrinkage and fragmentation.
 
 | Symbol | Meaning |
 |--------|---------|
 | **N(t)** | Population vector [5 x 1] — individuals in each size class |
 | **S** | Survival vector [5] — annual survival probability per size class (applied element-wise) |
-| **T** | Transition matrix [5 x 5] — growth, shrinkage, stasis (columns sum to 1; see note below) |
+| **T** | Transition matrix [5 x 5] — growth, shrinkage and stasis |
 | **F** | Fragmentation matrix [5 x 5] — asexual reproduction (columns can sum > 1) |
 | **R(t)** | Recruitment — external settlers + lab outplants added to population |
 
-> **Note on T columns:** Columns normally sum to 1, but in rare edge cases where growth + shrinkage probabilities exceed 1, the diagonal (stasis) is clamped to 0, so the column sum may be < 1.
+> Each column of T should sum to one. If growth and shrinkage together exceed one, [G_fun](../coral_demographic_funs.R#L130-L139) sets negative stasis to zero but can rescale the wrong column. With the [parameter files at db76f2a](https://github.com/stier-lab/fundemar-rse-parameters/tree/db76f2a/parameter_lists) and the scenario notebook’s seed of 500, the SC4 column sums to 1.039044 in orchard draw 71 of 100. Check column totals before interpreting projections.
 
 ---
 
@@ -163,7 +157,7 @@ A 5x5 column-stochastic matrix where:
 - **Above diagonal:** Growth — probability of transitioning to a larger class
 - **Below diagonal:** Shrinkage — probability of transitioning to a smaller class (partial mortality)
 - **Diagonal:** Stasis — probability of remaining in the same class = 1 - sum(growth) - sum(shrinkage)
-- **Column sum = 1** (each individual goes somewhere, but see Section 1 note on edge-case clamping)
+- Each column represents the fates of survivors from one size class. See Section 1 for a known exception to the column sum check.
 
 No annual stochasticity in growth/shrinkage in current implementation.
 
@@ -177,11 +171,9 @@ A 5x5 matrix representing asexual reproduction:
 
 ### 5d. Fecundity (Sexual Reproduction)
 
-- **Input:** `fec_pars` = vector of 5 values (larvae per individual per year)
-- SC1-SC2 = 0 (too small to reproduce)
-- SC3-SC5 = thousands to hundreds of thousands of larvae
-- **Stochasticity:** Log-normal annual variation: `F_year = fec_pars * exp(N(0, sigma_f))`
-- **Current estimate:** ~48,273 embryos per colony per spawning event
+The scenario notebook assigns annual fecundity of 0, 0, 3,180, 67,002 and 521,901 embryos per colony to size classes SC1 through SC5, respectively. The [parameter notes](PARAMETER_PROVENANCE.md) explain how colony area, oocyte density and the probability of reproduction enter these estimates.
+
+Annual variation follows `F_year = fec_pars * exp(N(0, sigma_f))`.
 
 ### 5e. External Recruitment
 
@@ -192,17 +184,11 @@ A 5x5 matrix representing asexual reproduction:
 
 ### 5f. Density Dependence
 
-Currently implemented **only in the lab**:
-- Formula: `survival = s_base * exp(-m * density)`
-- `m0` / `m1` = density-dependent mortality coefficients
-- `density` = settlers per tile
-- Reef/orchard density dependence framework exists in code but is not active
-
----
+In the lab, survival depends on settlers per tile and the mortality coefficient for the treatment (`m0` or `m1`). At outplanting, `rse_mod1()` multiplies the number transferred by `exp(-coefficient * density)`. The coefficient is `dens_pars.r` for the reef and `dens_pars.o` for the orchard. Density here refers to corals per tile.
 
 ## 6. Restoration Strategy Parameters
 
-These are the **decision variables** — the levers a restoration manager can pull:
+The scenarios vary collection, rearing and outplanting decisions.
 
 ### 6a. Collection & Lab Decisions
 
@@ -406,7 +392,7 @@ OUTPUT SUMMARY
 1. **Well-mixed populations** — no spatial structure within a reef/orchard
 2. **5 discrete size classes** — continuous size distribution is binned
 3. **Annual time step** — sub-annual dynamics not modeled
-4. **No density dependence on reef/orchard** — only in lab (framework exists but inactive)
+4. Density dependence applies to tile survival during rearing and outplanting.
 5. **No growth stochasticity** — only survival and fecundity vary year-to-year
 6. **Orchard has no fragmentation** — managed environment
 7. **External recruitment is independent** — not affected by local reef condition
@@ -414,32 +400,3 @@ OUTPUT SUMMARY
 9. **Disturbances are instantaneous** — affect one year's parameters, no carryover
 10. **All settlers on a tile type experience same conditions** — no tile-level heterogeneity
 11. **Reference reef is constant** — its population doesn't change (in `rse_mod1`)
-
----
-
-## 15. Suggested Diagram Structure
-
-A diagram of this model could be organized as:
-
-### Top level: Three-location flow diagram
-- **Lab** (left) -> **Orchard** (center) -> **Reef** (right)
-- With larval flow arrows going: Orchard/Reef -> Lab (collection) -> Orchard/Reef (outplanting)
-- And transplant arrows: Orchard -> Reef
-
-### Within each location: Population dynamics box
-- 5 size classes (SC1-SC5) connected by growth/shrinkage arrows
-- Survival applied to all
-- Fragmentation arrows from SC4/SC5 back to smaller classes (reef only)
-- Fecundity arrows from SC3-SC5 producing larvae
-
-### Decision points (diamonds)
-- `reef_prop`: What fraction goes to reef vs. orchard?
-- `lab_retain_max`: What fraction is retained vs. immediately outplanted?
-- `transplant`: When to move orchard colonies to reef?
-
-### External inputs
-- Wild recruitment (`lambda`) entering reef SC1
-- Reference reef larvae (`lambda_R`) entering lab pipeline
-
-### Disturbance overlay
-- Periodic events modifying survival/growth/fecundity at reef and orchard

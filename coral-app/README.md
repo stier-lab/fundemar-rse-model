@@ -1,40 +1,14 @@
-# Coral Restoration Model - Web Application
+# Coral restoration simulator
 
-A production-ready, interactive web application for exploring coral restoration population dynamics using a stage-structured model for *Acropora palmata* (Elkhorn Coral).
+The browser app shows how coral abundance and cover change over time. The diagram follows corals from the lab to the nursery and reef.
 
-## Features
+Run these commands from `coral-app/` and open the local address Vite prints.
 
-- Interactive Model Explorer - Adjust parameters and visualize population dynamics
-- Real-time Simulation - Run projections up to 100 years
-- Professional UI - Modern design with smooth animations
-- Accessible - WCAG 2.1 AA compliant with keyboard navigation
-- Responsive - Works on desktop, tablet, and mobile devices
-- Type-Safe - Built with TypeScript for reliability
-
-## Getting Started
-
-Install dependencies and start the development server:
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Run `npm test` for the simulation, matrix and interface tests. Run `npm run build` to compile the app into `dist/` and `npm run preview` to view that build.
 
-## Build for Production
-
-```bash
-npm run build
-npm run preview
-```
-
-## Project Created
-
-This is a production-quality frontend application built with:
-- React 18 + TypeScript
-- Vite (build tool)
-- TailwindCSS (styling)
-- Complete model simulation engine
-
-See ../docs/FRONTEND_ARCHITECTURE.md for full technical specification.
+The browser uses [TypeScript simulation code](src/lib/model/simulation.ts) and [local defaults](src/lib/constants.ts). For the paper analyses, use the [R scenario notebook](../rse_new_scenario_analyses.rmd) and its [demographic inputs](../docs/PARAMETER_PROVENANCE.md).

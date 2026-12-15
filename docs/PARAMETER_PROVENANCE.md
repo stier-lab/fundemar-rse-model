@@ -1,14 +1,6 @@
 # Parameter Provenance
 
-Maps each model parameter to its empirical source. We organize by compartment
-(reef, orchard, lab, external) to match the model structure in `rse_mod1()`.
-
-**Companion data repo:** All `.rds` and `.csv` parameter files live in
-[fundemar-rse-parameters](https://github.com/stier-lab/fundemar-rse-parameters).
-We load them in `rse_new_scenario_analyses.rmd` (lines 39-63) via
-`DATA_PATH <- "../fundemar-rse-parameters"`.
-
----
+The [scenario notebook](../rse_new_scenario_analyses.rmd) reads demographic parameters from [fundemar-rse-parameters](https://github.com/stier-lab/fundemar-rse-parameters). Its default path is `../fundemar-rse-parameters`. Set `RSE_PARAMETER_DIR` to use another checkout. The FUNDEMAR workbooks are in [data/Fundemar](../data/Fundemar/).
 
 ## Size Class Boundaries
 
@@ -40,7 +32,7 @@ statistics via `default_pars_fun()`.
 | growth_pars.r | Growth transition probabilities by SC (reef) | `field_growth_pars.rds` | Same 6 studies | Extracted via `par_list_fun(par_type="growth")` using mean values from `$summ_list` |
 | shrink_pars.r | Shrinkage (partial mortality) probabilities by SC (reef) | `field_growth_pars.rds` | Same 6 studies | Shrinkage and growth come from the same transition probability data |
 | frag_pars.r | Fragmentation rates by SC (reef) | `apal_fragmentation_summ.csv` | Same 6 studies | Only SC4 and SC5 produce fragments; SC1-SC3 set to zero by construction (small colonies lack branching architecture for storm-driven breakage) |
-| dens_pars.r | Density-dependent post-outplanting survival coefficient | 0.02 | **Working estimate** | Ricker-type: survivors = outplants * exp(-0.02 * tile_density). Applied at outplanting time, not to total reef population. Needs empirical validation |
+| dens_pars.r | Density-dependent post-outplanting survival coefficient | 0.026 | **Working estimate** | Ricker-type: survivors = outplants * exp(-0.026 * tile_density). Applied at outplanting time, not to total reef population. Needs empirical validation |
 | fec_pars.r (SC1-SC2) | Fecundity, recruits and small juveniles | 0 | Biological assumption | SC1-SC2 do not reproduce |
 | fec_pars.r (SC3-SC5) | Fecundity, large juveniles through adults | 3,180 / 67,002 / 521,901 embryos per colony (SC3 / SC4 / SC5) | **Literature-derived**: Mendoza-Quiroz et al. 2023 (oocyte density), Soong & Lang 1992 (size-based fertility) | Size-dependent: midpoint area (`A_mids`) x oocyte density (63.6 oocytes/cm^2) x probability of fertility (0, 0, 0.1, 0.43, 0.88). These are theoretical maxima; embryo yield `y_e` = 0.72 is applied separately. Replaces an earlier flat per-colony estimate. |
 
@@ -61,7 +53,7 @@ storm-driven breakage.
 | growth_pars.o (SC3-SC5) | Growth transitions in nursery, large size classes | `field_growth_pars.rds` | Same 6 field studies as reef | Substituted from field data |
 | shrink_pars.o | Shrinkage probabilities in nursery | `nurs_growth_pars.rds` + `field_growth_pars.rds` | Same as growth | SC1-SC2 from nursery, SC3-SC5 from field |
 | frag_pars.o | Fragmentation rates in nursery | All zeros | Biological assumption | Managed nursery substrates are not subject to storm-driven breakage |
-| dens_pars.o | Density-dependent survival coefficient (orchard) | 0.02 | **Working estimate** | Same mechanism as reef. Needs empirical validation |
+| dens_pars.o | Density-dependent survival coefficient (orchard) | 0.026 | **Working estimate** | Same mechanism as reef. Needs empirical validation |
 | fec_pars.o (SC1-SC2) | Fecundity, small nursery corals | 0 | Biological assumption | SC1-SC2 do not reproduce |
 | fec_pars.o (SC3-SC5) | Fecundity, large nursery corals | 3,180 / 67,002 / 521,901 embryos per colony (SC3 / SC4 / SC5) | **Literature-derived** | Same size-dependent schedule as reef fecundity |
 
@@ -154,10 +146,11 @@ pipeline and the allocation of recruits across sites.
 
 ## Empirical Data Files
 
-Summary of all data files loaded from the `fundemar-rse-parameters` repo.
+The paths below are relative to the parameter repository for RDS and CSV files and to the model repository for Excel workbooks.
 
 | File | Format | Contents | Used For |
 |------|--------|----------|----------|
+| `parameter_lists/recruit_surv_pars.rds` | R list | `survival_summary` and `survival_boot` for post-settlement recruits | Reef recruit survival in deterministic and sampled runs |
 | `parameter_lists/field_surv_pars.rds` | R list | `$SC_surv_summ_df` (summary by SC), `$SC_surv_df` (individual observations) | Reef survival, orchard SC3-SC5 survival |
 | `parameter_lists/field_growth_pars.rds` | R list | `$summ_list` (5 transition summaries), `$mat_list` (5 individual-level data frames) | Reef growth/shrinkage, orchard SC3-SC5 growth/shrinkage |
 | `parameter_lists/nurs_surv_pars.rds` | R list | Same structure as field_surv | Orchard SC1-SC2 survival |
@@ -181,10 +174,10 @@ Model fecundity is **size-dependent**, computed as midpoint area (`A_mids`) x oo
 density (63.6 oocytes/cm^2, Mendoza-Quiroz et al. 2023) x probability of fertility
 (0, 0, 0.1, 0.43, 0.88, Soong & Lang 1992):
 - SC3: 500 x 63.6 x 0.1 = **3,180**
-- SC4: 2,450 x 63.6 x 0.43 = **67,002**
-- SC5: 9,325 x 63.6 x 0.88 = **521,901**
+- SC4: 2,450 x 63.6 x 0.43 ≈ **67,002**
+- SC5: 9,325 x 63.6 x 0.88 ≈ **521,901**
 
-These are theoretical maxima. The Fundemar 2025 collection data (1,255,111 embryos
+The notebook uses the integer values above. The Fundemar 2025 collection data (1,255,111 embryos
 from 26 of 31 monitored colonies over 2 days) are used to calibrate the embryo-yield
 parameter `y_e`, not to set a flat fecundity: assuming the collected colonies were
 SC4, `y_e` = 1,255,111 / (A_mids[SC4] x p_fert[SC4] x oocyte_density x 26) ≈ **0.72**.
@@ -227,7 +220,7 @@ them here for future data collection.
 
 | Parameter | Current Value | Priority | Why It Matters |
 |-----------|---------------|----------|----------------|
-| dens_pars.r / dens_pars.o | 0.02 | High | Controls post-outplanting density-dependent survival; strongly affects outplanting efficiency |
+| dens_pars.r / dens_pars.o | 0.026 | High | Controls post-outplanting density-dependent survival; strongly affects outplanting efficiency |
 | s0 (lab survival, immediate) | 0.95 | High | Determines how many settlers survive to become outplants |
 | s1 (lab survival, retained) | 0.70 | Medium | Only matters for lab grow-out scenarios |
 | m0, m1 (lab density dependence) | 0.02 | Medium | Interacts with tile stocking density |

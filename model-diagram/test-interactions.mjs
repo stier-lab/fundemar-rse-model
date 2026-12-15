@@ -1,8 +1,12 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
+import { computeLayout } from './src/layout.js';
 
-const SCREENSHOT_DIR = '/Users/adrianstier/Detmer-2025-coral-RSE/model-diagram/test-results';
+const viewport = { width: 1400, height: 1000 };
+const { LOC_EXPANDED_H, LOC_COLLAPSED_H } = computeLayout(viewport.width);
+const SCREENSHOT_DIR = fileURLToPath(new URL('./test-results/', import.meta.url));
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const results = [];
@@ -18,40 +22,14 @@ async function screenshot(page, name) {
   return filePath;
 }
 
-// Helper: get bounding box center of an element via evaluate
-async function getCenter(page, selector) {
-  return page.evaluate((sel) => {
-    const el = document.querySelector(sel);
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, width: rect.width, height: rect.height };
-  }, selector);
-}
-
 // Helper: wait for D3 transitions to settle
 async function waitForTransitions(page) {
   await page.waitForTimeout(600);
 }
 
-// Helper: dispatch click event on SVG element via JS
-async function svgClick(page, selector) {
-  const center = await getCenter(page, selector);
-  if (!center) return false;
-  await page.mouse.click(center.x, center.y);
-  return true;
-}
-
-// Helper: dispatch mouse hover on SVG element via coordinates
-async function svgHover(page, selector) {
-  const center = await getCenter(page, selector);
-  if (!center) return false;
-  await page.mouse.move(center.x, center.y);
-  return true;
-}
-
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+  const context = await browser.newContext({ viewport });
   const page = await context.newPage();
 
   // Collect console errors
@@ -63,14 +41,12 @@ async function svgHover(page, selector) {
     consoleErrors.push(err.message);
   });
 
-  await page.goto('http://localhost:5173', { waitUntil: 'networkidle' });
+  await page.goto(process.env.DIAGRAM_URL || 'http://localhost:5173', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500); // Let D3 render fully
 
   await screenshot(page, '00-initial-state');
 
-  // ===============================================================
   // TEST 1: Expand/collapse each location individually
-  // ===============================================================
   console.log('\n=== TEST 1: Expand/Collapse Each Location ===');
 
   for (const locId of ['lab', 'orchard', 'reef']) {
@@ -114,10 +90,10 @@ async function svgHover(page, selector) {
       return hint ? hint.textContent : null;
     }, locId);
 
-    if (expandedHeight === 420 && detailExpanded && hintTextExpanded === 'click to collapse') {
+    if (expandedHeight === LOC_EXPANDED_H && detailExpanded && hintTextExpanded === '▼ collapse') {
       log(`1a-expand-${locId}`, 'PASS', `height=${expandedHeight}, detail.expanded=${detailExpanded}, hint="${hintTextExpanded}"`);
     } else {
-      log(`1a-expand-${locId}`, 'FAIL', `height=${expandedHeight} (expect 420), detail.expanded=${detailExpanded}, hint="${hintTextExpanded}" (expect "click to collapse")`);
+      log(`1a-expand-${locId}`, 'FAIL', `height=${expandedHeight} (expect ${LOC_EXPANDED_H}), detail.expanded=${detailExpanded}, hint="${hintTextExpanded}" (expect "▼ collapse")`);
     }
 
     await screenshot(page, `01-expanded-${locId}`);
@@ -147,16 +123,14 @@ async function svgHover(page, selector) {
       return hint ? hint.textContent : null;
     }, locId);
 
-    if (collapsedHeight === 80 && detailCollapsed && hintTextCollapsed === 'click to expand') {
+    if (collapsedHeight === LOC_COLLAPSED_H && detailCollapsed && hintTextCollapsed === '▶ expand') {
       log(`1b-collapse-${locId}`, 'PASS', `height=${collapsedHeight}, hint="${hintTextCollapsed}"`);
     } else {
-      log(`1b-collapse-${locId}`, 'FAIL', `height=${collapsedHeight} (expect 80), detail.collapsed=${detailCollapsed}, hint="${hintTextCollapsed}" (expect "click to expand")`);
+      log(`1b-collapse-${locId}`, 'FAIL', `height=${collapsedHeight} (expect ${LOC_COLLAPSED_H}), detail.collapsed=${detailCollapsed}, hint="${hintTextCollapsed}" (expect "▶ expand")`);
     }
   }
 
-  // ===============================================================
   // TEST 2: Expand All / Collapse All buttons
-  // ===============================================================
   console.log('\n=== TEST 2: Expand All / Collapse All ===');
 
   await page.click('#expand-all');
@@ -169,7 +143,7 @@ async function svgHover(page, selector) {
     });
   });
 
-  const allExpanded = allExpandedHeights.every(h => h.height === 420);
+  const allExpanded = allExpandedHeights.every(h => h.height === LOC_EXPANDED_H);
   const allDetailsExpanded = await page.evaluate(() => {
     return ['lab', 'orchard', 'reef'].every(id => {
       const d = document.querySelector(`.location-detail[data-location="${id}"]`);
@@ -195,7 +169,7 @@ async function svgHover(page, selector) {
     });
   });
 
-  const allCollapsed = allCollapsedHeights.every(h => h.height === 80);
+  const allCollapsed = allCollapsedHeights.every(h => h.height === LOC_COLLAPSED_H);
   const allDetailsCollapsed = await page.evaluate(() => {
     return ['lab', 'orchard', 'reef'].every(id => {
       const d = document.querySelector(`.location-detail[data-location="${id}"]`);
@@ -211,9 +185,7 @@ async function svgHover(page, selector) {
 
   await screenshot(page, '02-collapse-all');
 
-  // ===============================================================
   // TEST 3: Tooltip on hover
-  // ===============================================================
   console.log('\n=== TEST 3: Tooltip on Hover ===');
 
   async function checkTooltipViaDispatch(page, selector, testName) {
@@ -290,9 +262,7 @@ async function svgHover(page, selector) {
 
   await screenshot(page, '03-tooltips-done');
 
-  // ===============================================================
   // TEST 4: Tooltip hides on click
-  // ===============================================================
   console.log('\n=== TEST 4: Tooltip Hides on Click ===');
 
   // Show tooltip on lab via mouseenter
@@ -337,9 +307,7 @@ async function svgHover(page, selector) {
   });
   await waitForTransitions(page);
 
-  // ===============================================================
   // TEST 5: Pathway highlighting
-  // ===============================================================
   console.log('\n=== TEST 5: Pathway Highlighting ===');
 
   const pathways = [
@@ -456,9 +424,7 @@ async function svgHover(page, selector) {
 
   await screenshot(page, '05-pathway-reset');
 
-  // ===============================================================
   // TEST 6: Layer toggles
-  // ===============================================================
   console.log('\n=== TEST 6: Layer Toggles ===');
 
   const layers = ['disturbance', 'stochasticity', 'costs', 'density'];
@@ -535,9 +501,7 @@ async function svgHover(page, selector) {
 
   await screenshot(page, '06-layers-done');
 
-  // ===============================================================
   // TEST 7: Size class click stops propagation
-  // ===============================================================
   console.log('\n=== TEST 7: Size Class Click Stops Propagation ===');
 
   // Expand reef first
@@ -621,9 +585,7 @@ async function svgHover(page, selector) {
   await page.click('#collapse-all');
   await waitForTransitions(page);
 
-  // ===============================================================
   // TEST: Size class tooltip (expanded state)
-  // ===============================================================
   console.log('\n=== BONUS: Size Class Tooltip ===');
 
   await page.click('#expand-all');
@@ -659,9 +621,7 @@ async function svgHover(page, selector) {
   await page.click('#collapse-all');
   await waitForTransitions(page);
 
-  // ===============================================================
   // TEST 8: Console errors
-  // ===============================================================
   console.log('\n=== TEST 8: Console Errors ===');
 
   if (consoleErrors.length === 0) {
@@ -672,29 +632,13 @@ async function svgHover(page, selector) {
 
   await screenshot(page, '99-final-state');
 
-  // ===============================================================
-  // SUMMARY
-  // ===============================================================
-  console.log('\n' + '='.repeat(60));
-  console.log('TEST RESULTS SUMMARY');
-  console.log('='.repeat(60));
-
   const passed = results.filter(r => r.status === 'PASS').length;
   const failed = results.filter(r => r.status === 'FAIL').length;
   const total = results.length;
 
   console.log(`\nTotal: ${total}  |  PASS: ${passed}  |  FAIL: ${failed}\n`);
 
-  for (const r of results) {
-    const icon = r.status === 'PASS' ? 'OK' : 'XX';
-    console.log(`  [${icon}] ${r.test}${r.detail ? '\n      ' + r.detail : ''}`);
-  }
-
-  if (failed > 0) {
-    console.log(`\n>>> ${failed} test(s) FAILED -- see details above <<<`);
-  } else {
-    console.log('\n>>> ALL TESTS PASSED <<<');
-  }
+  if (failed) process.exitCode = 1;
 
   await browser.close();
 })();
