@@ -28,8 +28,8 @@ Requires Node.js and Playwright (`npx playwright install chromium` if first time
 ```bash
 cd figure-1
 node export.mjs
-# → fig1.pdf (180 × 161 mm, vector)
-# → fig1_600dpi.png (4252 × 3803 px)
+# → fig1.pdf (180 × 124 mm, vector)
+# → fig1_600dpi.png (4252 × 2929 px)
 ```
 
 ## Structure of the SVG

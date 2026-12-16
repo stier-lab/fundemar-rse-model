@@ -18,7 +18,7 @@
 # changing an input updates every table that depends on it. Values mirror the
 # canonical analysis in rse_new_scenario_analyses.rmd; keep them in sync.
 #
-# Base R only. No package dependencies.
+# Requires gt, flextable and officer. PNG export also uses webshot2 and Chrome.
 # =============================================================================
 
 # ----------------------------------------------------------------------------

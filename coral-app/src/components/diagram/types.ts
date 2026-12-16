@@ -9,6 +9,7 @@ export interface LayerState {
 }
 
 export interface CompartmentNodeData {
+  isHighlighted?: boolean;
   [key: string]: unknown;
   compartmentId: 'lab' | 'orchard' | 'reef';
   label: string;
@@ -22,6 +23,7 @@ export interface CompartmentNodeData {
 }
 
 export interface ExternalNodeData {
+  isHighlighted?: boolean;
   [key: string]: unknown;
   label: string;
   subtitle: string;
@@ -30,6 +32,7 @@ export interface ExternalNodeData {
 }
 
 export interface DecisionNodeData {
+  isHighlighted?: boolean;
   [key: string]: unknown;
   label: string;
   parameter: string;

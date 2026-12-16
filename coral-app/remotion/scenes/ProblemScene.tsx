@@ -7,7 +7,7 @@ import {
   spring,
   Easing,
 } from 'remotion';
-import { COLORS, FONTS, hexToRgb } from '../styles';
+import { COLORS, FONTS } from '../styles';
 
 export const ProblemScene: React.FC = () => {
   const frame = useCurrentFrame();

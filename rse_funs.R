@@ -562,10 +562,9 @@ default_pars_fun <- function(n_reef, n_orchard, n_lab, summ_metric_list, field_s
 
 #' @title Random Parameter Assembly
 #' @description Assembles demographic parameter sets by randomly sampling from empirical
-#'   distributions. We draw \code{n_sample} independent parameter sets, enabling Monte Carlo
-#'   uncertainty analysis. Each draw samples a complete row from the empirical data (preserving
-#'   correlations across size classes within a study). All sources within a reef share the same
-#'   draw; different reefs can receive different draws.
+#'   distributions. For each starting size class, growth and shrinkage come
+#'   from one bootstrap row. Classes are sampled separately. All sources
+#'   within a reef or orchard share the same draw.
 #' @param n_reef Integer. Number of intervention reefs.
 #' @param n_orchard Integer. Number of nursery orchards.
 #' @param n_lab Integer. Number of lab treatments.
@@ -601,6 +600,16 @@ default_pars_fun <- function(n_reef, n_orchard, n_lab, summ_metric_list, field_s
 rand_pars_fun <- function(n_reef, n_orchard, n_lab, n_sample, field_surv, recruit_surv, field_growth, nurs_surv, nurs_growth, apal_frag){
 
   
+  sample_transitions <- function(rows) {
+    transitions <- par_list_fun(par_type = "growth", sample_dt = TRUE,
+                                summ_df = NA, summ_metric = NA,
+                                full_df = rows, n_sample = n_sample)
+    # Advance past the former shrinkage sample so the paper's seed still
+    # reproduces the same fragmentation and subsequent demographic draws.
+    for (m in rows) sample.int(nrow(m), n_sample, replace = n_sample > nrow(m))
+    transitions
+  }
+
   # reef
   surv_pars_L.r <- list() # outermost holding lists for random iterations
   surv_pars_L.rc <- list() # outermost holding lists for random iterations
@@ -626,8 +635,9 @@ rand_pars_fun <- function(n_reef, n_orchard, n_lab, n_sample, field_surv, recrui
   for(i in 1:n_reef){
     surv_pars1[[i]] <- par_list_fun(par_type = "survival", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_surv$SC_surv_df, n_sample = n_sample)$surv_pars
     surv_pars_rc1[[i]] <- par_list_fun(par_type = "survival", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = recruit_surv$SC_surv_df, n_sample = n_sample)$surv_pars
-    growth_pars1[[i]] <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_growth$mat_list, n_sample= n_sample)$growth_pars
-    shrink_pars1[[i]] <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_growth$mat_list, n_sample= n_sample)$shrink_pars
+    transitions <- sample_transitions(field_growth$mat_list)
+    growth_pars1[[i]] <- transitions$growth_pars
+    shrink_pars1[[i]] <- transitions$shrink_pars
     frag_pars1[[i]] <- par_list_fun(par_type = "fragmentation", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = apal_frag, n_sample = n_sample)$frag_pars
     
   }
@@ -642,13 +652,6 @@ rand_pars_fun <- function(n_reef, n_orchard, n_lab, n_sample, field_surv, recrui
     
     for(i in 1:n_reef){ # for each reef
       
-      # get the parameter values
-      # surv_pars1 <- par_list_fun(par_type = "survival", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_surv$SC_surv_df, n_sample = n_sample)$surv_pars
-      # growth_pars1 <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_growth$mat_list, n_sample= n_sample)$growth_pars
-      # shrink_pars1 <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = field_growth$mat_list, n_sample= n_sample)$shrink_pars
-      # frag_pars1 <- par_list_fun(par_type = "fragmentation", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = apal_frag, n_sample = n_sample)$frag_pars
-      # 
-        
         # holding list for each source to each reef
         surv_pars.r[[i]] <- list() # ith reef treatment/subpop
         surv_pars.rc[[i]] <- list() 
@@ -693,10 +696,11 @@ rand_pars_fun <- function(n_reef, n_orchard, n_lab, n_sample, field_surv, recrui
     shrink_pars2 <- list() # orchard shrinkage 
     frag_pars2 <- list() # orchard fragmentation
     
-    for(i in 1:n_reef){
+    for(i in 1:n_orchard){
       surv_pars2[[i]] <- par_list_fun(par_type = "survival", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = nurs_surv$SC_surv_df, n_sample = n_sample)$surv_pars
-      growth_pars2[[i]] <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = nurs_growth$mat_list, n_sample= n_sample)$growth_pars
-      shrink_pars2[[i]] <- par_list_fun(par_type = "growth", sample_dt = T, summ_df = NA, summ_metric = NA, full_df = nurs_growth$mat_list, n_sample= n_sample)$shrink_pars
+      transitions <- sample_transitions(nurs_growth$mat_list)
+      growth_pars2[[i]] <- transitions$growth_pars
+      shrink_pars2[[i]] <- transitions$shrink_pars
       frag_pars2[[i]] <- rep(list(list(NULL, c(0, 0), c(0, 0, 0), c(0, 0, 0, 0), c(0, 0, 0, 0, 0))), n_sample)
       
     }

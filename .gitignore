@@ -20,3 +20,7 @@
 /TempFigs/
 /literature/*.pdf
 /figure-suggestions/~$*
+
+# Project package library
+/renv/library/
+/renv/staging/

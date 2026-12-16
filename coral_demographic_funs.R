@@ -127,15 +127,13 @@ G_fun <- function(years, n, growth_pars, shrink_pars, frag_pars){
     } # end of second loop over columns
 
     # check that diagonal elements (staying probabilities) are non-negative
-    if(any(diag(Ti_mat) < 0)) {
-     # warning("Growth + shrinkage probabilities exceed 1 for some size classes. Clamping to valid range.")
-      diag_old <- diag(Ti_mat) # store original diagonal values
-      diag(Ti_mat) <- pmax(0, diag(Ti_mat)) # change any negative diagonals to zero
-      
-      for(ddd in 1:length(which(diag_old < 0))){
-        Ti_mat[,ddd] <- Ti_mat[,ddd]/sum(Ti_mat[,ddd]) # make sure the column sums to 1
+    # Rescale only source classes whose growth and shrinkage exceed one.
+    excess <- which(diag(Ti_mat) < 0)
+    if (length(excess)) {
+      for (j in excess) {
+        Ti_mat[j, j] <- 0
+        Ti_mat[, j] <- Ti_mat[, j] / sum(Ti_mat[, j])
       }
-      
       warnings[i] <- 1
     }
 

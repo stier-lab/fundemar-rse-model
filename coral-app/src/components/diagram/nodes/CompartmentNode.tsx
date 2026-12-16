@@ -31,7 +31,7 @@ function CompartmentNode({ data }: NodeProps) {
   const nodeData = data as unknown as CompartmentNodeData;
   const style = COMPARTMENT_STYLES[nodeData.compartmentId] ?? COMPARTMENT_STYLES.lab;
   const Icon = ICON_MAP[nodeData.compartmentId];
-  const isHighlighted = (nodeData as any).isHighlighted !== false;
+  const isHighlighted = nodeData.isHighlighted !== false;
 
   return (
     <div

@@ -4,7 +4,7 @@ import type { DecisionNodeData } from '../types';
 
 function DecisionNode({ data }: NodeProps) {
   const nodeData = data as unknown as DecisionNodeData;
-  const isHighlighted = (nodeData as any).isHighlighted !== false;
+  const isHighlighted = nodeData.isHighlighted !== false;
 
   return (
     <div

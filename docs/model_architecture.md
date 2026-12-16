@@ -20,7 +20,7 @@ The model applies survival to each size class before growth, shrinkage and fragm
 | **F** | Fragmentation matrix [5 x 5] — asexual reproduction (columns can sum > 1) |
 | **R(t)** | Recruitment — external settlers + lab outplants added to population |
 
-> Each column of T should sum to one. If growth and shrinkage together exceed one, [G_fun](../coral_demographic_funs.R#L130-L139) sets negative stasis to zero but can rescale the wrong column. With the [parameter files at db76f2a](https://github.com/stier-lab/fundemar-rse-parameters/tree/db76f2a/parameter_lists) and the scenario notebook’s seed of 500, the SC4 column sums to 1.039044 in orchard draw 71 of 100. Check column totals before interpreting projections.
+For each starting size class, the [sampler](../rse_funs.R) takes growth and shrinkage probabilities from the same bootstrap row. See the [paired sampling results](paired-transitions.md). Each column of T sums to one. When growth and shrinkage exceed one, [G_fun](../coral_demographic_funs.R) sets stasis to zero and rescales the other entries in that source column in proportion to their original probabilities. Fragmentation is calculated separately. See the [before and after comparison](growth-matrix-check.md).
 
 ---
 
@@ -157,7 +157,7 @@ A 5x5 column-stochastic matrix where:
 - **Above diagonal:** Growth — probability of transitioning to a larger class
 - **Below diagonal:** Shrinkage — probability of transitioning to a smaller class (partial mortality)
 - **Diagonal:** Stasis — probability of remaining in the same class = 1 - sum(growth) - sum(shrinkage)
-- Each column represents the fates of survivors from one size class. See Section 1 for a known exception to the column sum check.
+- Each column represents the fates of survivors from one size class. Section 1 describes how the model handles excess transition probabilities.
 
 No annual stochasticity in growth/shrinkage in current implementation.
 

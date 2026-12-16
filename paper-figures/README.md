@@ -1,6 +1,12 @@
 # FUNDEMAR paper figures and tables
 
+The [December rerun](2026-12-16/) includes [Figure 2](2026-12-16/Figure2.pdf), [Figure 3](2026-12-16/Figure3_props.pdf), [Figure 4](2026-12-16/Figure4.pdf), [Figure 5](2026-12-16/Figure5.pdf) and supplemental panels. Use these for the revision. [Figure 2b](../docs/figure-2b.md) reports the fraction below 100 m² at year 50.
+
+## July archive
+
 The PDFs in this directory are archived model panels from July 2026. They predate the December parameter checks. Use the [scenario notebook](../rse_new_scenario_analyses.rmd) to regenerate plots before comparing new estimates or preparing a revision.
+
+See the [paired transitions](../docs/paired-transitions.md) and [corrected Figure 2b estimates](../docs/figure-2b.md) before using these panels.
 
 | Figure | Files | Source |
 |---|---|---|

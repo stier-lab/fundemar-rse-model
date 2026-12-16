@@ -6,7 +6,7 @@ We developed this model with FUNDEMAR in the Dominican Republic to compare resto
 
 ## Paper figures and analyses
 
-The [figure index](paper-figures/README.md) links to the editable schematic, archived plots and parameter tables. The [scenario notebook](rse_new_scenario_analyses.rmd) contains the analyses for Figures 2–5 and the supplement.
+The [updated figures](paper-figures/2026-12-16/) include the corrected year-50 estimates. The [figure index](paper-figures/README.md) links to the editable schematic, archived plots and parameter tables. The [scenario notebook](rse_new_scenario_analyses.rmd) contains the analyses for Figures 2–5 and the supplement.
 
 | Question | Notebook or source |
 | --- | --- |
@@ -26,15 +26,35 @@ git clone https://github.com/stier-lab/fundemar-rse-parameters.git
 cd fundemar-rse-model
 ```
 
-Open `Detmer-2025-coral-RSE.Rproj` in RStudio. Install any missing packages for the scenario notebook.
+For the [paired bootstrap comparison](docs/paired-transitions.md) and [earlier growth matrix check](docs/growth-matrix-check.md), use parameter commit `db76f2a` in the fresh clone. Other versions can change the inputs. The [Figure 2b rerun](docs/figure-2b.md) compares year-50 cover with threshold crossings over 50 distinct disturbance histories. The archived PDFs predate this correction.
+
+Install the notebook packages in R.
 
 ```r
 install.packages(c("tidyverse", "tictoc", "popbio"))
 ```
 
-Run the chunks in `rse_new_scenario_analyses.rmd` in order from the repository root. If you keep the parameter repository elsewhere, set `RSE_PARAMETER_DIR` to its path before running the notebook. The notebook writes plots to `TempFigs/`. The archived PDFs in `paper-figures/` stay unchanged.
+For the full package versions used in the checks, see [renv.lock](renv.lock). To restore them in a separate library, install `renv` and run the following from the model root in a shell.
 
-The scenario notebook calls `rse_mod1()` in [rse_funs.R](rse_funs.R) and uses [coral_demographic_funs.R](coral_demographic_funs.R) for demographic calculations. The older [scenario notebook](rse_scenario_analyses.Rmd) uses an earlier model. The separate FUNDEMAR workbook analysis also requires `readxl` and `janitor`.
+```sh
+mkdir -p renv/library
+Rscript --vanilla -e 'renv::restore(library = "renv/library", prompt = FALSE)'
+export R_LIBS="$PWD/renv/library"
+```
+
+If the parameter repository is elsewhere, set `RSE_PARAMETER_DIR` to its path. Run these commands from the model root.
+
+```sh
+Rscript --vanilla tests/test_growth.R
+Rscript --vanilla scripts/run_analysis.R --check
+Rscript --vanilla scripts/run_analysis.R --figure=3
+```
+
+The first command tests growth and shrinkage using synthetic data. The second runs the baseline and checks all 500 sampled matrices against the original bootstrap rows and verifies that each column sums to one. The third runs Figure 3 and its supplements. Choose 2, 3, 4 or 5, or omit the flag for the entire notebook. Reruns replace same-name plots in `TempFigs/` and leave the [archive](paper-figures/) intact.
+
+In RStudio, open `Detmer-2025-coral-RSE.Rproj` and run the notebook chunks in order. The notebook uses [allocation scenarios](R/orchard_scenarios.R), [outplant scenarios](R/outplant_scenarios.R) and [performance metrics](R/performance_metrics.R). The model runs in [rse_funs.R](rse_funs.R) with [demographic functions](coral_demographic_funs.R). The [older notebooks](legacy/) use earlier code and assume the model root as the working directory. The separate FUNDEMAR workbook analysis also requires `readxl` and `janitor`.
+
+Run `Rscript --vanilla tests/test_disturbance.R` to check disturbance dates and threshold definitions. The Figure 2 run saves counts for all definitions in `TempFigs/Figure2b_counts.csv`.
 
 ## Explore the model
 

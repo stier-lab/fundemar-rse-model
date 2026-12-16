@@ -44,7 +44,6 @@ export const StochasticityScene: React.FC = () => {
   const chartTop = 180;
   const chartWidth = 1200;
   const chartHeight = 500;
-  const chartRight = chartLeft + chartWidth;
   const chartBottom = chartTop + chartHeight;
 
   // Title entrance

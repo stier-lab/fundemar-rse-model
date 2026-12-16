@@ -5,7 +5,7 @@ import { WavesIcon } from './NodeIcons';
 
 function ExternalNode({ data }: NodeProps) {
   const nodeData = data as unknown as ExternalNodeData;
-  const isHighlighted = (nodeData as any).isHighlighted !== false;
+  const isHighlighted = nodeData.isHighlighted !== false;
 
   return (
     <div
