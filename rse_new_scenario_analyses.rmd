@@ -5980,6 +5980,120 @@ dev.off()
 ```
 
 
+# Stopping supplementation
+
+Run a simulation showing what happens when supplementation ends
+
+
+
+```{r}
+
+stop_supp_fun <- function(dem_pars_all, years, stop_year){
+  
+  n_pars <- n_sample1
+  
+  s0_stop <- matrix(NA, nrow = years, ncol = length(substr(lab_treatments, start = 3, stop = 4))) 
+  s1_stop <- matrix(NA, nrow = years, ncol = length(substr(lab_treatments, start = 3, stop = 4))) 
+  
+  for(j in 1:ncol(s0_stop)){
+   s0_stop[,j] <- c(rep(0.98, stop_year), rep(0, (years-stop_year)))
+   s1_stop[,j] <- rep(0.7, years)
+  }
+  
+  lab_pars_ij <- lab_pars
+  lab_pars_ij$s0 <- s0_stop
+  lab_pars_ij$s1 <- s1_stop
+  
+  # update all the other parameters that depend on years
+  # coral transplanting
+transplant <- rep(0, years) 
+
+  rest_pars_ij <- rest_pars
+  rest_pars_ij$reef_prop <- c(1, 1) # proportion of tiles outplanted to reef for each treatment
+ rest_pars_ij$transplant <- transplant
+  
+# holding matrix for coral cover at each year in simulation
+  reef_cover <- matrix(NA, nrow = years, ncol = n_pars)
+  
+  for(i in 1:n_pars){
+    
+    dem_pars <- sapply(dem_pars_all, "[[", i) # select the i^th element from each component of the full list of demographic parameters
+    
+    dem_pars <- list(surv_pars.r = list(dem_pars$surv_pars_L.r), surv_pars.rc = list(dem_pars$surv_pars_L.rc), growth_pars.r = list(dem_pars$growth_pars_L.r), shrink_pars.r = list(dem_pars$shrink_pars_L.r), frag_pars.r = list(dem_pars$frag_pars_L.r), surv_pars.o = list(dem_pars$surv_pars_L.o), growth_pars.o = list(dem_pars$growth_pars_L.o), shrink_pars.o = list(dem_pars$shrink_pars_L.o), frag_pars.o = list(dem_pars$frag_pars_L.o))
+    
+  surv_pars.r <- dem_pars$surv_pars.r
+  surv_pars.rc <- dem_pars$surv_pars.rc
+  growth_pars.r <- dem_pars$growth_pars.r
+  shrink_pars.r <- dem_pars$shrink_pars.r
+  frag_pars.r <- dem_pars$frag_pars.r
+  surv_pars.o <- dem_pars$surv_pars.o
+  growth_pars.o <- dem_pars$growth_pars.o
+  shrink_pars.o <- dem_pars$shrink_pars.o
+  frag_pars.o <- dem_pars$frag_pars.o
+  
+  # run the model
+    sim_i <- rse_mod1(years, n, A_mids, surv_pars.rc, surv_pars.r, dens_pars.r, growth_pars.r, shrink_pars.r, frag_pars.r, fec_pars.r, surv_pars.o, dens_pars.o, growth_pars.o, shrink_pars.o, frag_pars.o, fec_pars.o, lambda, lambda_R = 1255111, sigma_s, sigma_f, ext_rand, seeds, dist_yrs, dist_pars.r, dist_effects.r, dist_pars.o, dist_effects.o, orchard_treatments, reef_treatments, lab_treatments, lab_pars_ij, rest_pars_ij, N0.r, N0.o, N0.l)
+    
+    # save the output
+   reef_cover[,i] <- model_summ(model_sim = sim_i, location = "reef", metric = "area_m2", n_reef = length(reef_treatments), n_orchard = length(orchard_treatments), n_lab = length(lab_treatments))
+    
+  }
+  
+  # now calculate the mean, 95%, and 5% quantiles, and standard deviations  across parameter values at each time point
+  reef_cover_mn <- apply(reef_cover, 1, function(x) mean(x, na.rm = T))
+  reef_cover_low <- apply(reef_cover, 1, function(x) quantile(x, 0.05, na.rm = T))
+  reef_cover_up <- apply(reef_cover, 1, function(x) quantile(x, 0.95, na.rm = T))
+  
+  reef_cover_sd <- apply(reef_cover, 1, function(x) sd(x, na.rm = T))
+  
+  
+return(list(reef_cover = reef_cover, reef_cover_mn = reef_cover_mn, reef_cover_low = reef_cover_low, reef_cover_up = reef_cover_up, reef_cover_sd = reef_cover_sd))
+
+}
+
+
+years_long <- 150
+
+stop_sim1 <- stop_supp_fun(dem_pars = all_pars_R, years = years_long, stop_year = 50)
+
+stop_sim2 <- stop_supp_fun(dem_pars = all_pars_R, years = years_long, stop_year = 0)
+    
+```
+
+```{r}
+
+plot_mat <- stop_sim1$reef_cover
+
+plot_mn <- apply(plot_mat[,which(lambda_set < 1)], 1, function(x) mean(x, na.rm = T))
+
+plot_05 <- apply(plot_mat[,which(lambda_set < 1)], 1, function(x) quantile(x, 0.05, na.rm = T))
+plot_95 <- apply(plot_mat[,which(lambda_set < 1)], 1, function(x) quantile(x, 0.95, na.rm = T))
+  
+
+# time series for each parameter set
+# plot(x = c(1:years_long), y = plot_mat[,14], type = "l", las = 1, ylim = c(0, 6000), col = NA)
+# for(i in which(lambda_set < 1)){
+#   lines(x = c(1:years_long), y = plot_mat[,i], col = adjustcolor("gray50", alpha.f = 0.3))
+# }
+# abline(h = 0, lty = 2)
+
+pdf("TempFigs/stopping_supp.pdf", height = 4, width = 6)
+
+plot(x = c(1:years_long), y = plot_mn, type = "l", las = 1, col = "black", ylim = c(0, max(plot_95)), xlab = NA, ylab = NA)
+mtext(side = 1, "Year", line = 2)
+mtext(side = 2, expression("Coral cover"~m^2*")"), line = 2.75)
+polygon(x = c(c(1:years_long), rev(c(1:years_long))), y = c(plot_05, rev(plot_95)), border = NA, col = adjustcolor("gray", alpha.f = 0.5))
+lines(x = c(1:years_long), y = plot_mn, col = "black", lwd = 2)
+abline(h = 0, lty = 2)
+
+dev.off()
+
+
+
+
+```
+
+
 
 # Misc
 
