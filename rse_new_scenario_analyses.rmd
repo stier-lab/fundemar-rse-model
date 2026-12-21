@@ -2986,16 +2986,22 @@ par(mar=c(0, 2, 3, 3), oma = c(4.5, 4.5, 2, 0))
 
 # mean reef cover
 dt_plot1 <- dt_plot %>% rename(metric = reef_cover_mean)
+# adult coral cover on the reef
+# dt_plot1 <- dt_plot %>% rename(metric = reef_function_mean)
 
 dt_plot2 <- dt_plot1 %>% select(metric, prop_out) %>% group_by(prop_out) %>% summarize(mean = mean(metric), Q05 = quantile(metric, probs = 0.05), Q95 = quantile(metric, probs = 0.95)) %>% ungroup()
 
 xlab1 <- NA
 ylab1 <- expression("Mean coral cover ("*m^2*")")
 plotlab <- "a) Coral cover on reef"
+#ylab1 <- expression("Reef ecological function")
+#plotlab <- "a) Reef ecological function"
 plot(x = prop_all, y = rep(0, length(prop_all)), type = "l", col = NA, las = 1, xlab = NA, ylab = NA, xaxt = "n", ylim = c(0, max(dt_plot2$Q95)))
 axis(side = 1, at = seq(0, 1, 0.2))
 mtext(side = 1, xlab1, line = 2.5, cex = lab_cx)
 mtext(side = 2, ylab1, line = 2.5, cex = lab_cx)
+#mtext(side = 2, "Mean cover of", line = 3.75, cex = lab_cx)
+#mtext(side = 2, expression("large reef corals ("*m^2*")"), line = 2.5, cex = lab_cx)
 mtext(side = 3, plotlab, adj = 0)
 mtext(side = 3, main_lab, outer = T, line = -1)
 lines(x = dt_plot2$prop_out, y = dt_plot2$mean, type = "l", ylim = c(0, max(dt_plot2$Q95)), las = 1, lwd = lwd1, col = plot_cols[1])
@@ -3176,6 +3182,62 @@ full_metrics_plot(dt_plot = orch_D0_all_dt50, dt_plotD = orch_D3_all_dt50, lambd
 dev.off()
 
 ```
+
+correlation between reef cover, reef reproductive colonies, and reef ROI
+
+```{r}
+# for all combinations of scenarios run (with and without external recruitment, with and without disturbance, all proportions of outplanting to reef vs. orchard), make scatterplots with predicted reef cover on the x-axis and predicted cover of reproductive colonies and reef ROI on the y-axes
+
+# repeat for 5 and 50 years
+
+all_reef_cover5 <- orch_D0_all_dt5$reef_cover_mean
+all_reef_ROI5 <- orch_D0_all_dt5$reef_ROI_mean
+all_reef_function5 <- orch_D0_all_dt5$reef_function_mean
+
+all_reef_cover50 <- orch_D0_all_dt50$reef_cover_mean
+all_reef_ROI50 <- orch_D0_all_dt50$reef_ROI_mean
+all_reef_function50 <- orch_D0_all_dt50$reef_function_mean
+
+# with disturbance
+# all_reef_cover5 <- orch_D3_all_dt5$reef_cover_mean
+# all_reef_ROI5 <- orch_D3_all_dt5$reef_ROI_mean
+# all_reef_function5 <- orch_D3_all_dt5$reef_function_mean
+# 
+# all_reef_cover50 <- orch_D3_all_dt50$reef_cover_mean
+# all_reef_ROI50 <- orch_D3_all_dt50$reef_ROI_mean
+# all_reef_function50 <- orch_D3_all_dt50$reef_function_mean
+
+
+# left column for 5 years (same x-axes), right column for 50 years, top row = ROI, bottom row = reproduction
+
+pdf("TempFigs/reef_correlations.pdf", height = 6, width = 6)
+par(mfrow = c(2, 2))
+layout(matrix(c(1, 2, 3, 4), nrow = 2, ncol = 2, byrow = F), widths = c(1, 1, 1, 1), heights = c(1,1,1,1))
+#layout.show(4)
+par(mar=c(1, 3.75, 0.5, 0), oma = c(4.5, 2.5, 3.5, 0.25))
+
+
+plot(x = all_reef_cover5, y = all_reef_ROI5, type = "p", pch = 16, col = adjustcolor(col = "black", alpha.f = 0.5), xlab = NA, ylab = NA, xaxt = "n", las = 1)
+axis(side = 1, at = seq(from = 0, to = 250, by = 50), labels = NA)
+mtext(side = 1, expression("Reef coral cover ("*m^2*")"), line = 2, outer = T)
+mtext(side = 2, expression("Reef ROI ("*m^2~"coral/$)"), line = 3.5)
+mtext(side = 3, "5-year simulations")
+
+plot(x = all_reef_cover5, y = all_reef_function5, type = "p", pch = 16, col = adjustcolor(col = "black", alpha.f = 0.5), xlab = NA, ylab = NA, las = 1)
+mtext(side = 2, expression("Reef reproductive colonies ("*m^2*")"), line = 2.5)
+
+plot(x = all_reef_cover50, y = all_reef_ROI50, type = "p", pch = 16, col = adjustcolor(col = "black", alpha.f = 0.5), xlab = NA, ylab = NA, xaxt = "n", las = 1)
+axis(side = 1, at = seq(from = 0, to = 5000, by = 1000), labels = NA)
+mtext(side = 3, "50-year simulations")
+
+
+plot(x = all_reef_cover50, y = all_reef_function50, type = "p", pch = 16, col = adjustcolor(col = "black", alpha.f = 0.5), xlab = NA, ylab = NA, las = 1)
+
+dev.off()
+
+
+```
+Caption: Correlations between coral cover on the reef and reef ROI (top row) and reef cover of reproductive colonies (bottom row) across 4,000 simulations. These simulations contain all combinations of the 100 demographic parameter sets and 20 orchard investment levels (i.e., 20 proportions initially outplanted to the reef, ranging from 0-1), repeated with and without external recruitment. The left column shows values after 5 years, while the right column shows values after 50 years. 
 
 time to full orchard
 
