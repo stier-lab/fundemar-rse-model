@@ -6092,7 +6092,7 @@ dev.off()
 
 
 ```
-
+Caption: Time series showing average coral cover on the reef for scenarios in which outplanting occurs from years 1:50 and then stops. The 95% confidence intervals are shown in gray. NOTE: this is only for parameter sets with negative lambdas (94/100 parameter sets), as the four with positive lambdas predict population growth regardless of outplanting.
 
 
 # Misc
