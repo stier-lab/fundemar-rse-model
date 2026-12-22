@@ -52,7 +52,10 @@ dens_pars.o[[1]][[2]] <- dens_pars.o_def[[1]][[2]]*par_set2[i]
  }
 
   if(par2_name == "surv_pars.o_1"){
-surv_pars.o[[1]][[1]][1] <- surv_pars.r[[1]][[1]][1]*par_set2[i]
+# surv_pars.o[[1]][[1]][1] <- surv_pars.r[[1]][[1]][1]*par_set2[i]
+
+    # change survival of first class of corals in the orchard to be a multiple of the survival rate of outplants to the reef
+surv_pars.o[[1]][[1]][1] <- surv_pars.rc[[1]][[1]]*par_set2[i]
 
   }
 
