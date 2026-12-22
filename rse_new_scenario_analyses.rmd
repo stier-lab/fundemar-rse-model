@@ -6094,6 +6094,106 @@ dev.off()
 ```
 Caption: Time series showing average coral cover on the reef for scenarios in which outplanting occurs from years 1:50 and then stops. The 95% confidence intervals are shown in gray. NOTE: this is only for parameter sets with negative lambdas (94/100 parameter sets), as the four with positive lambdas predict population growth regardless of outplanting.
 
+# orchard survival
+
+vary orchard survival 
+
+```{r}
+# surv_pars.rc[[1]][[1]]
+# surv_pars.o[[1]][[1]][1]
+
+#surv_pars.o[[1]][[1]][1]/surv_pars.rc[[1]][[1]] # 30.77
+
+orch_surv_set <- c(0.01, 0.1, 1, 10) # actual survival of orchard outplant survival is this value multiplied by outplant REEF survival; default is about 30
+
+orch_surv_props <- c(0.5, 1)
+
+orch_surv_D0 <- orch_exp_fun2(dem_pars_all = all_pars_R, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1", dist = F, dist_yrs = NULL, dist_pars_list = NULL)
+
+
+# repeat without reference reef
+lambda_R <- 0
+orch_surv_D0_noR <- orch_exp_fun2(dem_pars_all = all_pars_R, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1", dist = F, dist_yrs = NULL, dist_pars_list = NULL)
+# reset to default
+lambda_R <- 1255111
+
+# process the results
+orch_surv_D0_dt5 <- full_dt_fun(sim_list = orch_surv_D0, max_yr = 6, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1")
+orch_surv_D0_dt50 <- full_dt_fun(sim_list = orch_surv_D0, max_yr = 51, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1")
+
+orch_surv_D0_noR_dt5 <- full_dt_fun(sim_list = orch_surv_D0_noR, max_yr = 6, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1")
+orch_surv_D0_noR_dt50 <- full_dt_fun(sim_list = orch_surv_D0_noR, max_yr = 51, n_pars = n_sample1, prop_set = orch_surv_props, par_set2 = orch_surv_set, par2_name = "surv_pars.o_1")
+
+
+```
+
+
+```{r}
+# plot results
+# plot the difference in total ROI between 5% and 95% reef investment as a function of relative outplant survival in the orchard, repeated at 5 and 50 years, with and without reference reef supply
+
+ylims <- c(-120, 120)
+
+plot_dt <- orch_surv_D0_dt5 %>% select(tot_ROI_mean, par_rep, prop_out, par2) %>% rename(orch_surv = par2) %>% mutate(prop_out = if_else(prop_out == orch_surv_props[1], "low_percent", "high_percent")) %>% pivot_wider(
+    names_from = prop_out,
+    values_from = tot_ROI_mean
+  ) %>% mutate(ROI_diff = (high_percent - low_percent)/low_percent*100)
+
+#View(plot_dt)
+
+plot(x = log(c(min(orch_surv_set), max(orch_surv_set))), y = c(min(plot_dt$ROI_diff), max(plot_dt$ROI_diff)), col = NA, las = 1, xaxt = "n", xlab = NA, ylab = NA, ylim = ylims)
+abline(h = 0, lty = 2)
+axis(side = 1, at = log(orch_surv_set), labels = orch_surv_set)
+for(i in 1:length(orch_surv_set)){
+  dt_sub <- plot_dt$ROI_diff[which(plot_dt$orch_surv == orch_surv_set[i])]
+  lines(x = rep(log(orch_surv_set[i]), length(dt_sub)), y = dt_sub, pch = 16, col = adjustcolor("black", alpha.f = 0.25), type = "p")
+}
+
+
+plot_dt <- orch_surv_D0_dt50 %>% select(tot_ROI_mean, par_rep, prop_out, par2) %>% rename(orch_surv = par2) %>% mutate(prop_out = if_else(prop_out == orch_surv_props[1], "low_percent", "high_percent")) %>% pivot_wider(
+    names_from = prop_out,
+    values_from = tot_ROI_mean
+  ) %>% mutate(ROI_diff = (high_percent - low_percent)/low_percent*100)
+
+plot(x = log(c(min(orch_surv_set), max(orch_surv_set))), y = c(min(plot_dt$ROI_diff), max(plot_dt$ROI_diff)), col = NA, las = 1, xaxt = "n", xlab = NA, ylab = NA, ylim = ylims)
+abline(h = 0, lty = 2)
+axis(side = 1, at = log(orch_surv_set), labels = orch_surv_set)
+for(i in 1:length(orch_surv_set)){
+  dt_sub <- plot_dt$ROI_diff[which(plot_dt$orch_surv == orch_surv_set[i])]
+  lines(x = rep(log(orch_surv_set[i]), length(dt_sub)), y = dt_sub, pch = 16, col = adjustcolor("black", alpha.f = 0.25), type = "p")
+}
+
+
+# no reference reef supply
+
+plot_dt <- orch_surv_D0_noR_dt5 %>% select(tot_ROI_mean, par_rep, prop_out, par2) %>% rename(orch_surv = par2) %>% mutate(prop_out = if_else(prop_out == orch_surv_props[1], "low_percent", "high_percent")) %>% pivot_wider(
+    names_from = prop_out,
+    values_from = tot_ROI_mean
+  ) %>% mutate(ROI_diff = (high_percent - low_percent)/low_percent*100)
+
+plot(x = log(c(min(orch_surv_set), max(orch_surv_set))), y = c(min(plot_dt$ROI_diff), max(plot_dt$ROI_diff)), col = NA, las = 1, xaxt = "n", xlab = NA, ylab = NA, ylim = ylims)
+abline(h = 0, lty = 2)
+axis(side = 1, at = log(orch_surv_set), labels = orch_surv_set)
+for(i in 1:length(orch_surv_set)){
+  dt_sub <- plot_dt$ROI_diff[which(plot_dt$orch_surv == orch_surv_set[i])]
+  lines(x = rep(log(orch_surv_set[i]), length(dt_sub)), y = dt_sub, pch = 16, col = adjustcolor("black", alpha.f = 0.25), type = "p")
+}
+
+
+plot_dt <- orch_surv_D0_noR_dt50 %>% select(tot_ROI_mean, par_rep, prop_out, par2) %>% rename(orch_surv = par2) %>% mutate(prop_out = if_else(prop_out == orch_surv_props[1], "low_percent", "high_percent")) %>% pivot_wider(
+    names_from = prop_out,
+    values_from = tot_ROI_mean
+  ) %>% mutate(ROI_diff = (high_percent - low_percent)/low_percent*100)
+
+plot(x = log(c(min(orch_surv_set), max(orch_surv_set))), y = c(min(plot_dt$ROI_diff), max(plot_dt$ROI_diff)), col = NA, las = 1, xaxt = "n", xlab = NA, ylab = NA, ylim = ylims)
+abline(h = 0, lty = 2)
+axis(side = 1, at = log(orch_surv_set), labels = orch_surv_set)
+for(i in 1:length(orch_surv_set)){
+  dt_sub <- plot_dt$ROI_diff[which(plot_dt$orch_surv == orch_surv_set[i])]
+  lines(x = rep(log(orch_surv_set[i]), length(dt_sub)), y = dt_sub, pch = 16, col = adjustcolor("black", alpha.f = 0.25), type = "p")
+}
+```
+
 
 # Misc
 
